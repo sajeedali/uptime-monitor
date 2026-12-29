@@ -57,7 +57,7 @@ npx wrangler secret put SESSION_SECRET
 - A public domain name that resolves to a private address is not detected; only the URL text is checked.
 - Logging out clears the cookie in that browser. A copied cookie stays valid until it expires (24 hours). Changing `SESSION_SECRET` ends all sessions.
 - Checks run from Cloudflare's network, not from several chosen regions.
-- History is kept for 7 days. The page shows the last 30 checks and the 20 newest incidents.
+- History is kept for 7 days. The page shows the last 60 checks and the 20 newest incidents.
 
 ## Licence
 
