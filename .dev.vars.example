@@ -1,0 +1,3 @@
+# Copy to .dev.vars and set your own values. .dev.vars is not committed.
+ADMIN_PASSWORD=
+SESSION_SECRET=
