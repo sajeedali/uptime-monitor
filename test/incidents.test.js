@@ -49,6 +49,9 @@ test('status shows the host only, the uptime and history oldest first', async ()
   assert.equal(monitors[0].host, 'shop.example.com');
   assert.equal(JSON.stringify(monitors).includes('key=abc'), false);
   assert.equal(monitors[0].uptime, 50);
+  assert.equal(monitors[0].checks, 2);
+  // Failed checks do not count towards the response times.
+  assert.equal(monitors[0].avg, monitors[0].history[0].ms);
   assert.deepEqual(monitors[0].history.map((c) => c.ok), [1, 0]);
   assert.equal(incidents[0].name, 'Shop');
 });

@@ -3,6 +3,7 @@ import Admin from './Admin.jsx';
 import { api } from './api.js';
 import Incidents from './Incidents.jsx';
 import MonitorCard from './MonitorCard.jsx';
+import Summary from './Summary.jsx';
 
 export default function App() {
   const [data, setData] = useState(null);
@@ -35,25 +36,34 @@ export default function App() {
     refresh();
   }
 
-  const down = data?.monitors.filter((m) => m.history.at(-1)?.ok === 0).length ?? 0;
+  const monitors = data?.monitors ?? [];
+  const down = monitors.filter((m) => m.history.at(-1)?.ok === 0).length;
 
   return (
     <main>
-      <h1>Uptime monitor</h1>
+      <header className="top">
+        <h1>Uptime monitor</h1>
+        {monitors.length > 0 && (
+          <p className={down ? 'pill down' : 'pill up'}>
+            {down ? `${down} of ${monitors.length} sites down` : 'No sites are down'}
+          </p>
+        )}
+      </header>
       {error && <p className="error" role="alert">{error}</p>}
-      {data && data.monitors.length > 0 && (
-        <p className={down ? 'banner down' : 'banner up'}>
-          {down ? `${down} of ${data.monitors.length} sites down` : 'No sites are down'}
-        </p>
-      )}
 
-      {data?.monitors.length === 0 && <p>No monitors yet. Log in to add one.</p>}
-      {data?.monitors.map((monitor) => (
-        <MonitorCard key={monitor.id} monitor={monitor} onRemove={loggedIn ? remove : null} />
-      ))}
+      {data && <Summary monitors={monitors} incidents={data.incidents} />}
 
-      {data && <Incidents incidents={data.incidents} />}
-      <Admin loggedIn={loggedIn} setLoggedIn={setLoggedIn} onChange={refresh} max={data?.maxMonitors} />
+      {data && monitors.length === 0 && <p>No monitors yet. Log in to add one.</p>}
+      <div className="grid">
+        {monitors.map((monitor) => (
+          <MonitorCard key={monitor.id} monitor={monitor} onRemove={loggedIn ? remove : null} />
+        ))}
+      </div>
+
+      <div className="lower">
+        {data && <Incidents incidents={data.incidents} />}
+        <Admin loggedIn={loggedIn} setLoggedIn={setLoggedIn} onChange={refresh} max={data?.maxMonitors} />
+      </div>
     </main>
   );
 }

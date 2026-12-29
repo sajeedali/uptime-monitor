@@ -1,8 +1,17 @@
+import ResponseChart from './ResponseChart.jsx';
+
+const ms = (value) => (value === null ? '–' : `${Math.round(value)} ms`);
+
 export default function MonitorCard({ monitor, onRemove }) {
   const latest = monitor.history.at(-1);
   const state = !latest ? 'waiting' : latest.ok ? 'up' : 'down';
-  // Only successful checks set the scale, so one timeout does not flatten all the other bars.
-  const slowest = Math.max(...monitor.history.filter((c) => c.ok).map((c) => c.ms), 1);
+
+  const stats = [
+    ['Uptime 24 h', monitor.uptime === null ? '–' : `${monitor.uptime.toFixed(1)}%`],
+    ['Average', ms(monitor.avg)],
+    ['Fastest', ms(monitor.fastest)],
+    ['Slowest', ms(monitor.slowest)],
+  ];
 
   return (
     <section className="card">
@@ -14,22 +23,33 @@ export default function MonitorCard({ monitor, onRemove }) {
         <span className={`badge ${state}`}>{state}</span>
       </div>
 
-      {/* One bar per check: height is response time, colour is up or down. */}
+      <dl className="stats">
+        {stats.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <ResponseChart history={monitor.history} />
+
+      {/* One block per check: green is up, red is down. */}
       <div className="history" role="img" aria-label={`Last ${monitor.history.length} checks`}>
         {monitor.history.map((check) => (
           <span
             key={check.checked_at}
             className={check.ok ? 'up' : 'down'}
-            style={{ height: check.ok ? `${20 + (80 * check.ms) / slowest}%` : '100%' }}
-            title={`${new Date(check.checked_at).toLocaleString()}: ${check.error ?? `${check.ms} ms`}`}
+            title={`${new Date(check.checked_at).toLocaleString()}: ${check.error ?? `HTTP ${check.status}`}`}
           />
         ))}
       </div>
 
       <div className="card-foot">
         <span className="muted">
-          {latest && (latest.ok ? `${latest.ms} ms` : latest.error)}
-          {monitor.uptime !== null && ` · ${monitor.uptime.toFixed(1)}% up in 24 h`}
+          {latest
+            ? `Last check ${new Date(latest.checked_at).toLocaleTimeString()} · ${latest.status ? `HTTP ${latest.status}` : latest.error} · ${monitor.checks} checks in 24 h`
+            : 'Not checked yet'}
         </span>
         {onRemove && <button className="link" onClick={() => onRemove(monitor)}>Remove</button>}
       </div>

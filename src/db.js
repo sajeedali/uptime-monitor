@@ -1,7 +1,7 @@
 import { checkUrl } from './check.js';
 
 export const MAX_MONITORS = 10;
-const HISTORY_SIZE = 30;
+const HISTORY_SIZE = 60;
 const DAY = 24 * 60 * 60 * 1000;
 
 // Saves one check result and opens or closes the incident to match.
@@ -62,10 +62,14 @@ export async function getStatus(db, now = Date.now()) {
         .bind(id, HISTORY_SIZE)
         .all();
       const day = await db
-        .prepare('SELECT AVG(ok) * 100 AS uptime FROM checks WHERE monitor_id = ? AND checked_at >= ?')
+        .prepare(`SELECT AVG(ok) * 100 AS uptime, COUNT(*) AS checks,
+                  AVG(CASE WHEN ok = 1 THEN ms END) AS avg,
+                  MIN(CASE WHEN ok = 1 THEN ms END) AS fastest,
+                  MAX(CASE WHEN ok = 1 THEN ms END) AS slowest
+           FROM checks WHERE monitor_id = ? AND checked_at >= ?`)
         .bind(id, now - DAY)
         .first();
-      return { id, name, host: new URL(url).host, uptime: day.uptime, history: recent.reverse() };
+      return { id, name, host: new URL(url).host, ...day, history: recent.reverse() };
     }),
   );
 

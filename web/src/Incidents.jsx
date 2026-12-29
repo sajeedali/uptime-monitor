@@ -5,21 +5,29 @@ function duration(from, to) {
 
 export default function Incidents({ incidents }) {
   return (
-    <section>
+    <section className="card">
       <h2>Incidents</h2>
-      {incidents.length === 0 && <p className="muted">No incidents recorded.</p>}
-      <ul className="incidents">
-        {incidents.map((i) => (
-          <li key={i.id}>
-            <strong>{i.name}</strong>: {i.reason}
-            <br />
-            <span className="muted">
-              {new Date(i.started_at).toLocaleString()} ·{' '}
-              {i.ended_at ? `resolved after ${duration(i.started_at, i.ended_at)}` : 'still open'}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {incidents.length === 0 ? (
+        <p className="muted">No incidents recorded.</p>
+      ) : (
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr><th>Site</th><th>Reason</th><th>Started</th><th>Duration</th></tr>
+            </thead>
+            <tbody>
+              {incidents.map((i) => (
+                <tr key={i.id}>
+                  <td>{i.name}</td>
+                  <td>{i.reason}</td>
+                  <td>{new Date(i.started_at).toLocaleString()}</td>
+                  <td>{i.ended_at ? duration(i.started_at, i.ended_at) : <strong className="error">Open</strong>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }
